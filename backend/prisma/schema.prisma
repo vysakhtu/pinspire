@@ -1,0 +1,77 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  email     String    @unique
+  password  String
+  avatar    String?   // avatar image URL/path
+  bio       String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  pins      Pin[]     @relation("CreatedPins")
+  likes     Like[]
+  comments  Comment[]
+  saves     Save[]
+}
+
+model Pin {
+  id             String    @id @default(uuid())
+  title          String
+  description    String?
+  imageUrl       String
+  destinationUrl String?
+  category       String    @default("Other")
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  creatorId      String
+  creator        User      @relation("CreatedPins", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  likes          Like[]
+  comments       Comment[]
+  saves          Save[]
+}
+
+model Like {
+  id        String   @id @default(uuid())
+  userId    String
+  pinId     String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pin       Pin      @relation(fields: [pinId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pinId])
+}
+
+model Comment {
+  id        String   @id @default(uuid())
+  content   String
+  userId    String
+  pinId     String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pin       Pin      @relation(fields: [pinId], references: [id], onDelete: Cascade)
+}
+
+model Save {
+  id        String   @id @default(uuid())
+  userId    String
+  pinId     String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pin       Pin      @relation(fields: [pinId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, pinId])
+}
